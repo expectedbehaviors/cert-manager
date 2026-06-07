@@ -1,0 +1,14 @@
+apiVersion: v1
+entries:
+  cert-manager:
+  - apiVersion: v1
+    appVersion: 1.0.0
+    created: "2026-06-07T23:10:56.30160005Z"
+    description: cert-manager controller and CRDs (Jetstack). Deploy before the certificates
+      chart.
+    digest: fd3b39b93b9d72d6340a5270ad0b2a10ca157149d4d9969ba74cfa97255aba58
+    name: cert-manager
+    urls:
+    - https://expectedbehaviors.github.io/cert-manager/cert-manager-1.0.0.tgz
+    version: 1.0.0
+generated: "2026-06-07T23:10:56.294634517Z"
