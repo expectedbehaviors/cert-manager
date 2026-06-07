@@ -1,0 +1,296 @@
+certmanager:
+  global:
+    imagePullSecrets: []
+    nodeSelector: {}
+    commonLabels: {}
+    priorityClassName: ""
+    rbac:
+      create: true
+      aggregateClusterRoles: true
+    podSecurityPolicy:
+      enabled: false
+      useAppArmor: true
+    logLevel: 2
+    leaderElection:
+      namespace: "kube-system"
+
+  installCRDs: false
+
+  crds:
+    enabled: true
+    keep: true
+
+  replicaCount: 2
+  strategy: {}
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+    maxUnavailable: null
+    unhealthyPodEvictionPolicy: null
+
+  featureGates: ""
+  maxConcurrentChallenges: 60
+
+  image:
+    repository: ""
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+
+  clusterResourceNamespace: ""
+  namespace: ""
+  fullnameOverride: ""
+  nameOverride: ""
+
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+    labels: {}
+    automountServiceAccountToken: true
+
+  enableCertificateOwnerRef: true
+
+  config: {}
+
+  dns01RecursiveNameservers: 8.8.8.8:53,8.8.4.4:53
+  dns01RecursiveNameserversOnly: true
+
+  disableAutoApproval: false
+  approveSignerNames:
+    - issuers.cert-manager.io/*
+    - clusterissuers.cert-manager.io/*
+
+  extraArgs: []
+  extraEnv: []
+
+  resources: {}
+
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+
+  volumes: []
+  volumeMounts: []
+
+  deploymentAnnotations: {}
+  podAnnotations: {}
+  podLabels: {}
+  serviceAnnotations: {}
+  serviceLabels: {}
+  serviceIPFamilyPolicy: ""
+  serviceIPFamilies: []
+
+  podDnsPolicy: ""
+  podDnsConfig: {}
+  hostAliases: []
+
+  nodeSelector:
+    kubernetes.io/os: linux
+
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - certmanager
+                - key: app.kubernetes.io/component
+                  operator: In
+                  values:
+                    - controller
+            topologyKey: kubernetes.io/hostname
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+    - key: node-role.kubernetes.io/master
+      operator: Exists
+      effect: NoSchedule
+  topologySpreadConstraints: []
+
+  livenessProbe:
+    enabled: true
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 15
+    successThreshold: 1
+    failureThreshold: 8
+
+  enableServiceLinks: false
+
+  prometheus:
+    enabled: true
+    servicemonitor:
+      enabled: false
+      namespace: ""
+      prometheusInstance: default
+      targetPort: http-metrics
+      path: /metrics
+      interval: 60s
+      scrapeTimeout: 30s
+      labels: {}
+      annotations: {}
+      honorLabels: false
+      endpointAdditionalProperties: {}
+    podmonitor:
+      enabled: false
+      namespace: ""
+      prometheusInstance: default
+      path: /metrics
+      interval: 60s
+      scrapeTimeout: 30s
+      labels: {}
+      annotations: {}
+      honorLabels: false
+      endpointAdditionalProperties: {}
+
+  webhook:
+    replicaCount: 2
+    timeoutSeconds: 30
+    securePort: 10251
+    config: {}
+    strategy: {}
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1
+      maxUnavailable: null
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                  - key: app.kubernetes.io/name
+                    operator: In
+                    values:
+                      - webhook
+                  - key: app.kubernetes.io/component
+                    operator: In
+                    values:
+                      - webhook
+              topologyKey: kubernetes.io/hostname
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      - key: node-role.kubernetes.io/master
+        operator: Exists
+        effect: NoSchedule
+    securityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+    hostNetwork: true
+    serviceAnnotations: {}
+    serviceLabels: {}
+    nodeSelector: {}
+    topologySpreadConstraints: []
+    extraArgs: []
+    extraEnv: []
+    resources: {}
+    image:
+      repository: ""
+      tag: ""
+      digest: ""
+      pullPolicy: IfNotPresent
+    volumes: []
+    volumeMounts: []
+    livenessProbe:
+      enabled: true
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 15
+      successThreshold: 1
+      failureThreshold: 8
+
+  cainjector:
+    enabled: true
+    replicaCount: 2
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1
+      maxUnavailable: null
+    image:
+      repository: ""
+      tag: ""
+      digest: ""
+      pullPolicy: IfNotPresent
+    resources: {}
+    securityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+    nodeSelector: {}
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                  - key: app.kubernetes.io/name
+                    operator: In
+                    values:
+                      - cainjector
+                  - key: app.kubernetes.io/component
+                    operator: In
+                    values:
+                      - cainjector
+              topologyKey: kubernetes.io/hostname
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      - key: node-role.kubernetes.io/master
+        operator: Exists
+        effect: NoSchedule
+    topologySpreadConstraints: []
+    extraArgs: []
+    extraEnv: []
