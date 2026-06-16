@@ -1,0 +1,5 @@
+charts/
+Chart.lock
+requirements.lock
+*.tgz
+
